@@ -4,7 +4,7 @@ hAlo ini fp ML kita :3
 
 ## 1. Judul, Anggota, dan Dataset
 
-- **Judul** : Prediksi Hasil Panen Padi (Paddy Yield) Menggunakan Model Regresi Machine Learning
+- **Judul** : Prediksi Hasil Panen Padi (Paddy Yield) Pendekatan Regresi Machine Learning
 - **Anggota** :
 
 1. Maria Putu Evelyne Corena Puryatma - 5054251011
