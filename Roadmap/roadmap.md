@@ -3,6 +3,9 @@
 > Dokumen acuan tunggal untuk semua anggota & agen AI yang membantu proyek ini.
 > Baca sampai habis sebelum mengerjakan bagian mana pun. Kalau ada yang bertentangan
 > dengan dokumen ini, tanya dulu di grup — jangan diputuskan sendiri.
+>
+> **Update 2 Des 2026:** hasil disimpan 1 CSV per skenario (§2, §6), template ambil dari notebook 03/05 (§6),
+> grid tuning diperluas (§7), hasil Sk 3 & 5–6 ditambahkan (§7), narasi diperbarui (§5), git workflow (§10).
 
 ---
 
@@ -24,7 +27,7 @@
 | Anggota         | Maria Putu Evelyne Corena Puryatma (5054251011), Rafa Rizki Aira Swala (5054251017), Dinnetza Araafya Yudetti (5054251018), A. Toriq Azhar (5054251047), Kadek Nathania Gavrila Astika (5054251050)                   |
 | Latar belakang  | Padi = makanan pokok Indonesia → prediksi panen membantu perencanaan produksi & kebijakan pangan                                                                                                                      |
 | Paper pendukung | Yohandoko & Supriyanto (2023), _Panel Data Analysis on Rice Production in Indonesia 2018–2021_ (IJMSC) — konteks kebijakan Indonesia (pupuk subsidi, irigasi), **bukan** metode ML. Pakai hanya untuk latar belakang. |
-| Status          | ✅ Proposal dipresentasikan · ✅ EDA selesai (`EDA and Preprocessing/notebook.ipynb`, 20 cell) · ⏳ Preprocessing · ⏳ Modeling · ⏳ Laporan/PPT akhir                                                                |
+| Status          | ✅ Proposal · ✅ EDA · ✅ Skenario 3 (Toriq, merged; perlu run ulang dengan grid baru) · ✅ Skenario 5–6 (Elyne, merged; perbaikan minor menyusul) · ⏳ Skenario 1 (Aira) · ⏳ Skenario 2 (Gabby) · ⏳ Skenario 4 (Arfy) · ⏳ Laporan/PPT akhir |
 
 > ⚠️ Dataset berasal dari **India**, bukan Indonesia. Di laporan, tulis "relevan untuk konteks ketahanan pangan Indonesia", jangan klaim datanya dari Indonesia.
 
@@ -42,25 +45,27 @@ FP-MachineLearning/
 │   ├── notebook.ipynb                ← EDA (cell 0–19)
 │   ├── notes.md                      ← kosong
 │   └── target_distribution.png       ← dipakai di PPT
-└── Paper/
-    ├── Comparative_Analysis_...pdf   ← paper acuan utama
-    ├── 16.+IJMSC...pdf               ← paper konteks Indonesia
-    └── FP ML SEM 3_Paddy.pdf         ← PPT proposal (Canva, 12 slide)
-```
-
-**Usulan tambahan (supaya rapi):**
-
-```
+├── Paper/
+│   ├── Comparative_Analysis_...pdf   ← paper acuan utama
+│   ├── 16.+IJMSC...pdf               ← paper konteks Indonesia
+│   └── FP ML SEM 3_Paddy.pdf         ← PPT proposal (Canva, 12 slide)
+├── Roadmap/
+│   └── roadmap.md                    ← dokumen ini
 ├── Modeling/
-│   ├── 01_baseline_paper.ipynb       ← Skenario 1
-│   ├── 02_split_and_cv.ipynb         ← Skenario 2
-│   ├── 03_tuning.ipynb               ← Skenario 3
-│   ├── 04_feature_selection.ipynb    ← Skenario 4
-│   └── 05_yield_per_ha.ipynb         ← Skenario 5–6 (inovasi)
+│   ├── 01_baseline_paper.ipynb       ← Sk 1 (Aira)      ⏳
+│   ├── 02_split_and_cv.ipynb         ← Sk 2 (Gabby)     ⏳
+│   ├── 03_tuning.ipynb               ← Sk 3 (Toriq)     ✅
+│   ├── 04_feature_selection.ipynb    ← Sk 4 (Arfy)      ⏳
+│   └── 05_yield_per_ha.ipynb         ← Sk 5–6 (Elyne)   ✅
 └── Results/
-    ├── results_all.csv               ← SEMUA angka hasil eksperimen masuk sini
-    └── figures/                      ← semua plot untuk laporan/PPT
+    ├── results_sk1.csv … results_sk5_6.csv   ← 1 file per skenario, kolom sama (RESULT_COLS)
+    ├── sk3_best_params.json                  ← best params Skenario 3
+    └── figures/                              ← nama file: sk{n}_*.png / s5_*.png / s6_*.png
 ```
+
+> **Kenapa 1 CSV per skenario?** Kalau semua menulis ke satu file, pasti conflict saat merge PR.
+> Di tahap integrasi, semua file digabung:
+> `pd.concat([pd.read_csv(f) for f in sorted(Path('Results').glob('results_sk*.csv'))])`
 
 ---
 
@@ -141,11 +146,11 @@ FP-MachineLearning/
 2. **Pipeline yang bersih dari leakage:** dedup sebelum split, scaler di dalam `Pipeline`, target scaling untuk SVR.
 3. **Evaluasi yang robust:** repeated K-fold CV dengan mean ± std, bukan satu split.
 4. **Seleksi fitur berbasis EDA:** 44 fitur → ~5 fitur esensial tanpa kehilangan akurasi (cek awal: R² 0,9902 dengan `Hectares, Agriblock, Variety, Soil Types, Nursery`).
-5. **⭐ Target produktivitas: yield per hektar (kg/ha).** Pertanyaan yang lebih bermakna untuk petani: _"di luar luas lahan, apa yang membuat panen per hektar lebih tinggi?"_ Cek awal: R² hanya **0,36–0,46**. Di sini model **benar-benar berbeda performanya**, jadi perbandingan model jadi bermakna.
+5. **⭐ Target produktivitas: yield per hektar (kg/ha).** Pertanyaan yang lebih bermakna untuk petani: _"di luar luas lahan, apa yang membuat panen per hektar lebih tinggi?"_ Hasil Sk 5: R² model default hanya **0,36–0,46**, dan **baseline rata-rata per luas lahan (`Naive (Hectares)`, R² 0,49) mengalahkan semua model default**. Setelah tuning, model terbaik hanya sedikit di atas baseline. Batas atas R² dengan fitur yang tersedia ≈ 0,59.
 6. **Uji generalisasi lokasi:** Leave-One-Agriblock-Out pada target yield/ha (cek awal: RF 0,48, LR 0,36, SVR 0,34).
 
-> Narasi satu kalimat untuk presentasi:
-> _"Paper acuan menunjukkan semua model mencapai R² 0,99, tapi kami menemukan angka itu hampir seluruhnya dijelaskan oleh luas lahan. Kami memperbaiki metodologinya, lalu mengukur kemampuan model memprediksi **produktivitas per hektar**, yang menjadi tantangan sebenarnya."_
+> Narasi untuk presentasi (diperbarui setelah hasil Sk 3 & 5–6):
+> _"Paper acuan melaporkan R² 0,99, tapi angka itu hampir seluruhnya dijelaskan oleh luas lahan. Setelah metodologinya kami perbaiki dan targetnya kami ganti menjadi **produktivitas per hektar**, faktor dominan tetap kategori luas lahan. Lokasi/cuaca, varietas, jenis tanah, dan persemaian hampir tidak menambah informasi pada dataset ini. Ini batasan data, bukan kegagalan model."_
 
 ---
 
@@ -178,9 +183,16 @@ Load CSV → strip nama kolom
 | Semua preprocessing di dalam `Pipeline`                                   | Membuang target outlier (tidak ada outlier)                    |
 | Selalu laporkan **baseline naif** di samping model                        | Log-transform target (skew −0,32 tidak perlu)                  |
 | Laporkan CV sebagai **mean ± std**                                        | Klaim "model X terbaik" kalau selisihnya < 1 std               |
-| Simpan semua angka ke `Results/results_all.csv`                           | Menulis angka di laporan yang tidak ada di CSV                 |
+| Simpan angka ke `Results/results_sk{n}.csv` milik skenario sendiri        | Menulis ke CSV / notebook skenario orang lain                  |
+| Bandingkan model terbaik dengan `Naive (Hectares)`, bukan hanya antar model | Menyebut "model X terbaik" kalau tidak mengalahkan baseline    |
+| Kalau best param jatuh di ujung grid → perluas grid & run ulang           | Menulis angka di laporan yang tidak ada di CSV                 |
 
 ### Template kode inti (pakai ini supaya semua notebook konsisten)
+
+> **Template acuan yang sudah jadi:** `Modeling/03_tuning.ipynb` (target kg) atau `Modeling/05_yield_per_ha.ipynb` (target kg/ha).
+> Salin cell setup, pipeline (`pre`, `build`), fungsi ringkasan CV, serta `RESULT_COLS` + `save_results`,
+> lalu ganti nama file output ke `results_sk{n}.csv` milikmu. **Tidak perlu menunggu `utils.py`.**
+> Kode di bawah adalah versi minimalnya.
 
 ```python
 import pandas as pd, numpy as np
@@ -248,27 +260,37 @@ Skenario 1–4 **sama seperti proposal**. Skenario 5–6 adalah **tambahan inova
 | **5** ⭐ | Target yield/ha       | Target = `yield / Hectares`, ulang Skenario 2–3                                                                                             | Prediksi **produktivitas**, perbandingan model jadi bermakna         | Tabel R²/MAE (kg/ha) + feature importance |
 | **6** ⭐ | Generalisasi lokasi   | `LeaveOneGroupOut(groups=Agriblock)` pada target yield/ha                                                                                   | Uji limitasi "region-specific" paper                                 | R² per agriblock yang di-hold-out         |
 
-### Grid tuning (Skenario 3) — titik awal
+### Grid tuning (Skenario 3 & 5) — diperluas
+
+> Grid lama terlalu sempit: di Sk 3 dan Sk 5 beberapa best params jatuh di **ujung grid**
+> (RF `max_depth=5`/`n_estimators=300`, DT `min_samples_leaf=20`, KNN `n_neighbors=15`,
+> SVR `epsilon=0.01/0.2`, `gamma=0.01`). Artinya optimum bisa ada di luar grid. Pakai grid di bawah.
 
 ```python
 param_grids = {
-  'KNN': {'regressor__kneighborsregressor__n_neighbors': [3,5,7,9,11,15],
-          'regressor__kneighborsregressor__weights': ['uniform','distance']},
-  'DT':  {'regressor__decisiontreeregressor__max_depth': [3,5,8,12,None],
-          'regressor__decisiontreeregressor__min_samples_leaf': [1,5,10,20]},
-  'RF':  {'regressor__randomforestregressor__n_estimators': [100,300],
-          'regressor__randomforestregressor__max_depth': [5,10,None],
-          'regressor__randomforestregressor__min_samples_leaf': [1,5]},
-  'SVR': {'regressor__svr__C': [0.1,1,10,100],
-          'regressor__svr__gamma': ['scale',0.01,0.1],
-          'regressor__svr__epsilon': [0.01,0.1,0.2]},
+  'KNN': {'regressor__kneighborsregressor__n_neighbors': [5, 10, 15, 25, 40, 60],
+          'regressor__kneighborsregressor__weights': ['uniform', 'distance']},
+  'DT':  {'regressor__decisiontreeregressor__max_depth': [2, 3, 4, 5, 8, None],
+          'regressor__decisiontreeregressor__min_samples_leaf': [1, 5, 10, 20, 40]},
+  'RF':  {'regressor__randomforestregressor__n_estimators': [100, 300, 500],
+          'regressor__randomforestregressor__max_depth': [2, 3, 4, 5, 10, None],
+          'regressor__randomforestregressor__min_samples_leaf': [1, 5, 10]},
+  'SVR': {'regressor__svr__C': [0.1, 1, 10, 100],
+          'regressor__svr__gamma': ['scale', 0.001, 0.01, 0.1],
+          'regressor__svr__epsilon': [0.001, 0.01, 0.1, 0.2, 0.5, 1.0]},
 }
-# LR tidak punya hyperparameter → opsional: Ridge(alpha) sebagai pembanding
+# LR tidak punya hyperparameter → Ridge(alpha) sebagai pembanding (opsional)
+# Aturan: kalau best param MASIH di ujung grid, perluas ke arah itu lalu run ulang.
 ```
+
+**Catatan per skenario:**
+- **Sk 3 (✅):** sudah jalan dengan grid lama → **run ulang dengan grid di atas**.
+- **Sk 5:** tuning dilakukan **sendiri** di target kg/ha. Best params Sk 3 (target kg, `Results/sk3_best_params.json`) hanya pembanding, tidak dipakai langsung karena targetnya beda.
+- **Sk 5 (tambahan):** varian `Hectares` di-one-hot. Efek luas lahan ke yield/ha **tidak linear** (1–3 ha ≈ 5.740, 4 ha ≈ 6.109, 5 ha ≈ 6.203, 6 ha ≈ 6.043 kg/ha), jadi LR/SVR dengan Hectares numerik tidak bisa menangkapnya (cek awal: LR 0,360 → 0,502 dengan Hectares one-hot).
 
 > Prefix `regressor__` muncul karena model dibungkus `TransformedTargetRegressor`. Cek nama persisnya dengan `build(m).get_params().keys()`.
 
-### Hasil cek awal (acuan, WAJIB direplikasi tim)
+### Cek awal (acuan untuk Sk 1–2, WAJIB direplikasi tim)
 
 | Setup                           | LR              | KNN    | DT     | RF              | SVR                                    | Naif (Hectares) |
 | ------------------------------- | --------------- | ------ | ------ | --------------- | -------------------------------------- | --------------- |
@@ -277,6 +299,16 @@ param_grids = {
 | 2: dedup, RepeatedKFold, R²     | 0,9890 ± 0,0013 | –      | –      | 0,9902 ± 0,0010 | 0,9903 ± 0,0011                        | –               |
 | 5: yield/ha, RepeatedKFold, R²  | 0,360 ± 0,038   | –      | –      | 0,405 ± 0,040   | 0,459 ± 0,035                          | 0 (mean)        |
 | 6: yield/ha, LOGO-Agriblock, R² | 0,358           | –      | –      | 0,483           | 0,337                                  | –               |
+
+### Hasil yang sudah ada (dari notebook yang sudah di-merge)
+
+| Skenario | Temuan utama |
+| -------- | ------------ |
+| **3** (kg, tuned, RepeatedKFold 5×3 di train) | RF 0,9918 ± 0,0009 ≈ DT 0,9917 ≈ SVR 0,9913 ≈ KNN 0,9911 → **setara** (< 1 std). LR/Ridge 0,9893 ≈ Naive (Hectares) 0,9890. Model tuned unggul ±135 kg MAE (737 → 602) di atas baseline. Klaim paper "LR terbaik" tidak didukung. |
+| **5A** (kg/ha, default, RepeatedKFold 5×3) | **Naive (Hectares) 0,493 > semua model**: SVR 0,459, KNN 0,406, RF 0,405, DT 0,380, LR 0,360. Batas atas R² dengan fitur yang ada ≈ 0,59 (in-sample). |
+| **5C** (kg/ha, tuned, test 80:20) | RF 0,487, DT 0,475 → hanya sedikit di atas Naive (Hectares) 0,461. |
+| **5D** (permutation importance per kelompok) | Luas lahan ≈ 0,93; Trash ≈ 0,04; lokasi/cuaca, varietas, tanah, persemaian ≈ 0. |
+| **6** (kg/ha, LOGO-Agriblock) | RF 0,482 ≈ Naive (Hectares) 0,487 → lokasi/cuaca hampir tidak berpengaruh, model tetap stabil di lokasi baru. |
 
 ---
 
@@ -301,11 +333,11 @@ param_grids = {
 2. Hectares vs Yield (scatter + boxplot) — ✅ sudah (cell 15)
 3. Histogram yield per hektar — ✅ sudah (cell 16)
 4. Bar chart R² semua model + garis baseline naif (Skenario 1A/1B)
-5. Boxplot R² dari CV per model (Skenario 2)
-6. Actual vs Predicted + residual plot model terbaik (seperti Fig. 1 & 3 paper)
+5. Boxplot R² dari CV per model (Skenario 2) — sudah ada versi Sk 3 & Sk 5
+6. Actual vs Predicted + residual plot model terbaik (seperti Fig. 1 & 3 paper) — ✅ Sk 3; ⏳ Sk 5
 7. Tabel/bar perbandingan jumlah fitur vs R² (Skenario 4)
-8. Feature importance (permutation importance di **test/CV**, bukan train) untuk target yield/ha (Skenario 5)
-9. R² per agriblock yang di-hold-out (Skenario 6)
+8. Feature importance (permutation importance di **test/CV**, bukan train) untuk target yield/ha (Skenario 5) — ✅ (pakai panel **per kelompok**)
+9. R² per agriblock yang di-hold-out (Skenario 6) — ✅
 
 ---
 
@@ -313,19 +345,28 @@ param_grids = {
 
 | Anggota                               | Skenario | Tugas                                                                                                                                              | Output                              |
 | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Aira (Rafa Rizki Aira Swala)          | 1A & 1B  | Replikasi paper, baseline bersih (dedup + target scaling + baseline naif), **+ membuat template pipeline bersama** (`utils.py` / cell template §6) | `01_baseline_paper.ipynb`, template |
+| Aira (Rafa Rizki Aira Swala)          | 1A & 1B  | Replikasi paper, baseline bersih (dedup + target scaling + baseline naif); opsional: pindahkan template ke `Modeling/utils.py`               | `01_baseline_paper.ipynb`           |
 | Gabby (Kadek Nathania Gavrila Astika) | 2        | Split 80:20 vs 70:30 + Repeated 5-fold CV (mean ± std), boxplot R²                                                                                 | `02_split_and_cv.ipynb`             |
 | Toriq (A. Toriq Azhar)                | 3        | GridSearchCV untuk KNN, DT, RF, SVR (+ Ridge opsional), skor before/after                                                                          | `03_tuning.ipynb`                   |
 | Arfy (Dinnetza Araafya Yudetti)       | 4        | Seleksi fitur: (a) semua, (b) tanpa 10 fitur redundan, (c) compact 5 fitur                                                                         | `04_feature_selection.ipynb`        |
 | Elyne (Maria Putu Evelyne C. P.)      | 5 & 6 ⭐ | Target yield/ha: CV + tuning + permutation importance; Leave-One-Agriblock-Out                                                                     | `05_yield_per_ha.ipynb`             |
-| Semua                                 | –        | Isi `Results/results_all.csv`, figur, laporan & PPT akhir                                                                                          | –                                   |
+| Semua                                 | –        | Isi `Results/results_sk{n}.csv` masing-masing, figur, laporan & PPT akhir                                                                          | –                                   |
 
-### Urutan kerja (dependensi)
+### Urutan kerja (update 2 Des)
 
-1. **Aira** menyelesaikan template pipeline dulu; semua orang memakai template yang sama.
-2. Gabby, Toriq, Arfy, Elyne bisa jalan paralel setelah template siap.
-3. **Elyne** memakai grid dari Toriq (Sk. 3) untuk tuning di Sk. 5. Kalau Toriq belum selesai, mulai dari parameter default dulu.
-4. Semua angka masuk ke `results_all.csv` sebelum laporan ditulis.
+1. Template acuan = `Modeling/03_tuning.ipynb` (kg) / `05_yield_per_ha.ipynb` (kg/ha). **Tidak perlu menunggu `utils.py`.**
+2. **Aira (Sk 1), Gabby (Sk 2), Arfy (Sk 4)** mulai sekarang, paralel.
+3. **Toriq** menjalankan ulang Sk 3 dengan grid baru (§7).
+4. **Elyne** menerapkan perbaikan Sk 5: pembanding `Naive (Hectares)` di `compare_top`, grid baru, plot Actual vs Predicted + residual, varian Hectares one-hot.
+5. Integrasi: gabungkan semua `Results/results_sk*.csv` (lihat §2), lalu tulis laporan.
+
+### Git workflow
+
+- Sebelum mulai kerja: `git checkout main && git pull`, lalu buat branch baru dari situ.
+- Nama branch: `nama/skenario-n` (contoh: `aira/skenario-1`, `gabby/skenario-2`), lalu buka **Pull Request ke `main`**.
+- `git pull` saat berada di branch sendiri **tidak** meng-update `main` → selalu cek `git branch --show-current`.
+- Jangan edit notebook atau CSV milik skenario orang lain.
+- Notebook harus lolos **Restart & Run All** sebelum PR.
 
 ## 11. Checklist Sebelum Submit
 
@@ -333,8 +374,9 @@ param_grids = {
 - [ ] Path dataset relatif (`Dataset/Paddy/paddydataset.csv`), bukan path laptop pribadi
 - [ ] `random_state=42` di mana-mana
 - [ ] Tidak ada fit preprocessing di luar Pipeline
-- [ ] Semua angka di laporan/PPT cocok dengan `results_all.csv`
-- [ ] Baseline naif ada di setiap tabel perbandingan
+- [ ] Semua angka di laporan/PPT cocok dengan `Results/results_sk*.csv`
+- [ ] Baseline naif `Naive (Hectares)` ada di setiap tabel perbandingan, dan model terbaik dibandingkan dengannya
+- [ ] Tidak ada best param yang jatuh di ujung grid
 - [ ] Hasil skenario 1A dibandingkan dengan angka paper (dan selisihnya dijelaskan)
 - [ ] Limitasi ditulis: dataset India, cuaca = proxy agriblock, fitur input proporsional terhadap luas lahan
 - [ ] Revisi kecil PPT: tipe data (19 int, 18 float, 8 kategorikal), flowchart memuat 5 model (bukan 3), deskripsi MSE
