@@ -1,0 +1,32 @@
+scenario,setup,target,evaluation,model,R2,R2_std,MAE,MAE_std,RMSE,RMSE_std,MSE,MSE_std,n_train,n_test,notes
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,Naive (Hectares),0.987519,,762.597622,,1033.665205,,1068463.756979,,1870,468,"LinearRegression, Hectares saja"
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,LR,0.98785,,768.366333,,1019.890367,,1040176.360666,,1870,468,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,Ridge,0.987842,,767.626892,,1020.200635,,1040809.336595,,1870,468,
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),Holdout 80:20,Ridge,0.98785,,768.356146,,1019.892571,,1040180.856157,,1870,468,best params: {'alpha': 0.01}
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,KNN,0.988982,,703.385897,,971.231936,,943291.473419,,1870,468,
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),Holdout 80:20,KNN,0.989138,,691.843305,,964.327162,,929926.875752,,1870,468,"best params: {'n_neighbors': 9, 'weights': 'uniform'}"
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,DT,0.988791,,702.359623,,979.609111,,959634.009639,,1870,468,
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),Holdout 80:20,DT,0.9902,,661.749388,,915.959089,,838981.05342,,1870,468,"best params: {'max_depth': 5, 'min_samples_leaf': 20}"
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,RF,0.989035,,695.666657,,968.868937,,938707.017859,,1870,468,
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),Holdout 80:20,RF,0.99035,,655.210006,,908.926671,,826147.692655,,1870,468,"best params: {'max_depth': 5, 'min_samples_leaf': 1, 'n_estimators': 300}"
+3,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,SVR,0.988839,,764.487166,,977.477151,,955461.579761,,1870,468,
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),Holdout 80:20,SVR,0.989356,,682.240529,,954.59275,,911247.318493,,1870,468,"best params: {'C': 10, 'epsilon': 0.01, 'gamma': 0.01}"
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),LR,0.98927,0.000455,734.621488,26.948065,959.128864,26.964045,920655.237984,51057.579696,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),Ridge,0.989267,0.00045,734.124987,26.400758,959.298501,26.694378,920966.204718,50579.752362,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),KNN,0.990328,0.000584,656.51262,18.095068,910.494222,34.598727,830196.800706,61674.385097,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),DT,0.989622,0.00043,676.196901,17.162625,943.216198,23.22562,890196.226113,43888.6459,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),RF,0.990122,0.000477,661.539484,16.248904,920.174975,27.087173,847455.699169,49529.764522,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),SVR,0.990356,0.000372,706.227976,9.094464,909.354875,24.176832,827510.808548,43610.968123,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),CV 5-fold (train 80:20),Naive (Hectares),0.988965,0.000459,738.229357,21.435918,972.643013,25.437535,946681.499247,49396.594254,1496,374,"LinearRegression, Hectares saja"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),CV 5-fold (train 80:20),Ridge,0.98927,0.000455,734.613626,26.94409,959.128825,26.961277,920655.012803,51052.579697,1496,374,best params: {'alpha': 0.01}
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),CV 5-fold (train 80:20),KNN,0.991216,0.00061,623.535175,20.846953,867.528123,35.993749,753900.59458,61223.169091,1496,374,"best params: {'n_neighbors': 9, 'weights': 'uniform'}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),CV 5-fold (train 80:20),DT,0.991666,0.000407,609.232698,12.314379,845.197385,25.567351,715012.309576,42682.480474,1496,374,"best params: {'max_depth': 5, 'min_samples_leaf': 20}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),CV 5-fold (train 80:20),RF,0.991666,0.000502,607.043553,16.007383,845.155724,31.058487,715252.826582,51761.787072,1496,374,"best params: {'max_depth': 5, 'min_samples_leaf': 1, 'n_estimators': 300}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),CV 5-fold (train 80:20),SVR,0.991258,0.000548,614.761987,15.511674,865.580378,33.154068,750328.582899,56625.5046,1496,374,"best params: {'C': 10, 'epsilon': 0.01, 'gamma': 0.01}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),RF,0.991759,0.000871,602.336995,25.54995,838.664923,41.439173,705076.058113,68737.271854,1496,374,"best params: {'max_depth': 5, 'min_samples_leaf': 1, 'n_estimators': 300}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),DT,0.991741,0.00082,604.68609,23.962173,839.757632,38.697033,706690.340483,64283.683207,1496,374,"best params: {'max_depth': 5, 'min_samples_leaf': 20}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),SVR,0.991259,0.000919,613.206393,24.039753,863.785878,41.736384,747867.968274,72081.486931,1496,374,"best params: {'C': 10, 'epsilon': 0.01, 'gamma': 0.01}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),KNN,0.991126,0.000846,626.325153,21.204882,870.537469,37.172889,759217.308983,64187.620491,1496,374,"best params: {'n_neighbors': 9, 'weights': 'uniform'}"
+3,kg | semua fitur | dedup | tuned (GridSearchCV di train),Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),Ridge,0.989279,0.000863,733.07575,25.303851,957.226977,36.067404,917584.343197,69208.471053,1496,374,best params: {'alpha': 0.01}
+3,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),LR,0.989279,0.000863,733.083298,25.305081,957.227915,36.065552,917586.005161,69204.660656,1496,374,
+3,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3 (train 80:20),Naive (Hectares),0.988955,0.000919,737.41169,26.221377,971.59215,38.99901,945512.228831,76299.640906,1496,374,"LinearRegression, Hectares saja"
