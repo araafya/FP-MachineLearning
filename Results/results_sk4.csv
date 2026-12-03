@@ -1,0 +1,19 @@
+scenario,setup,target,evaluation,model,R2,R2_std,MAE,MAE_std,RMSE,RMSE_std,MSE,MSE_std,n_train,n_test,notes
+4a,kg | semua fitur (44) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,Naive (Hectares),0.99093,0.001209,623.245155,33.967473,878.418664,53.83252,774517.289708,94193.42435,1870,468,rata-rata yield per nilai Hectares (one-hot); sama untuk 4a/4b/4c
+4a,kg | semua fitur (44) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,LR,0.98896,0.001263,740.337707,32.135892,969.662304,48.849359,942631.242782,93715.613509,1870,468,
+4a,kg | semua fitur (44) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,KNN,0.989909,0.001199,663.347388,31.634403,927.07005,49.616087,861920.633559,92460.609207,1870,468,
+4a,kg | semua fitur (44) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,DT,0.989889,0.001075,669.127054,28.562229,928.40046,45.125742,863963.747525,83915.702211,1870,468,
+4a,kg | semua fitur (44) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,RF,0.990197,0.001035,659.459808,27.940082,914.132114,44.279444,837598.191024,80650.580351,1870,468,
+4a,kg | semua fitur (44) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,SVR,0.990267,0.001051,713.874449,32.204962,910.826667,45.562595,831681.167643,83238.664351,1870,468,
+4b,kg | tanpa 10 fitur redundan (34) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,Naive (Hectares),0.99093,0.001209,623.245155,33.967473,878.418664,53.83252,774517.289708,94193.42435,1870,468,rata-rata yield per nilai Hectares (one-hot); sama untuk 4a/4b/4c
+4b,kg | tanpa 10 fitur redundan (34) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,LR,0.98896,0.001263,740.337707,32.135892,969.662304,48.849359,942631.242782,93715.613509,1870,468,
+4b,kg | tanpa 10 fitur redundan (34) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,KNN,0.950143,0.004542,1504.673293,80.073056,2063.48337,105.853374,4269168.553906,439381.898663,1870,468,
+4b,kg | tanpa 10 fitur redundan (34) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,DT,0.989916,0.001066,668.701123,28.361281,927.154648,44.748482,861618.168429,83170.943495,1870,468,
+4b,kg | tanpa 10 fitur redundan (34) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,RF,0.990196,0.001034,659.547902,27.948192,914.188952,44.247712,837699.299198,80590.101077,1870,468,
+4b,kg | tanpa 10 fitur redundan (34) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,SVR,0.990613,0.001057,686.46099,30.451231,894.31365,46.145166,801926.280372,82493.240381,1870,468,
+4c,kg | compact 5 fitur (5) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,Naive (Hectares),0.99093,0.001209,623.245155,33.967473,878.418664,53.83252,774517.289708,94193.42435,1870,468,rata-rata yield per nilai Hectares (one-hot); sama untuk 4a/4b/4c
+4c,kg | compact 5 fitur (5) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,LR,0.988695,0.001345,743.980271,31.673427,981.14,51.846155,965323.724218,101098.604252,1870,468,
+4c,kg | compact 5 fitur (5) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,KNN,0.939008,0.007626,1607.079872,112.645104,2280.129944,144.744857,5219943.633808,677809.641522,1870,468,
+4c,kg | compact 5 fitur (5) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,DT,0.989863,0.001068,670.151673,28.737671,929.630828,45.642408,866296.705197,84675.383046,1870,468,
+4c,kg | compact 5 fitur (5) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,RF,0.99017,0.001029,660.201593,27.929074,915.464826,44.202464,840029.706286,80562.491662,1870,468,
+4c,kg | compact 5 fitur (5) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,SVR,0.9898,0.001065,732.495185,33.86326,932.5476,46.092488,871769.543976,86157.910431,1870,468,
