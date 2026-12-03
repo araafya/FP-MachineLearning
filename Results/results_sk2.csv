@@ -1,0 +1,24 @@
+scenario,setup,target,evaluation,model,R2,R2_std,MAE,MAE_std,RMSE,RMSE_std,MSE,MSE_std,n_train,n_test,notes
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,Naive (Hectares),0.989485,,671.5648,,948.776914,,900177.632002,,1870,468,rata-rata yield per nilai Hectares (one-hot)
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,LR,0.98785,,768.366333,,1019.890367,,1040176.360666,,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,KNN,0.988937,,691.923504,,973.213377,,947144.277692,,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,DT,0.988792,,701.773868,,979.529335,,959477.718699,,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,RF,0.989034,,695.699943,,968.90831,,938783.312946,,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 80:20,SVR,0.988839,,764.394725,,977.507818,,955521.534873,,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 70:30,Naive (Hectares),0.989498,,667.527464,,951.247971,,904872.701462,,1636,702,rata-rata yield per nilai Hectares (one-hot)
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 70:30,LR,0.98765,,775.039554,,1031.550803,,1064097.059813,,1636,702,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 70:30,KNN,0.988794,,701.149858,,982.624732,,965551.364786,,1636,702,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 70:30,DT,0.988611,,712.078226,,990.619024,,981326.050535,,1636,702,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 70:30,RF,0.988765,,710.624119,,983.920192,,968098.944277,,1636,702,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),Holdout 70:30,SVR,0.988757,,766.041757,,984.264454,,968776.515356,,1636,702,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,Naive (Hectares),0.99093,0.001209,623.245155,33.967473,878.418664,53.83252,774517.289708,94193.42435,1870,468,rata-rata yield per nilai Hectares (one-hot)
+2,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,LR,0.98896,0.001263,740.337707,32.135892,969.662304,48.849359,942631.242782,93715.613509,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,KNN,0.989909,0.001199,663.347388,31.634403,927.07005,49.616087,861920.633559,92460.609207,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,DT,0.989889,0.001075,669.127054,28.562229,928.40046,45.125742,863963.747525,83915.702211,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,RF,0.990197,0.001035,659.459808,27.940082,914.132114,44.279444,837598.191024,80650.580351,1870,468,
+2,kg | semua fitur | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,SVR,0.990267,0.001051,713.874449,32.204962,910.826667,45.562595,831681.167643,83238.664351,1870,468,
+2,kg | semua fitur tanpa Trash (43) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,LR,0.988695,0.001345,743.980271,31.673427,981.14,51.846155,965323.724218,101098.604252,1870,468,uji pembanding tanpa Trash (roadmap §3.4 poin 7); fold sama dengan baris 44 fitur
+2,kg | semua fitur tanpa Trash (43) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,KNN,0.989646,0.001205,666.520462,27.98473,939.22445,50.218772,884664.492676,95333.923718,1870,468,uji pembanding tanpa Trash (roadmap §3.4 poin 7); fold sama dengan baris 44 fitur
+2,kg | semua fitur tanpa Trash (43) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,DT,0.989879,0.001092,669.413306,28.951603,928.796308,45.999481,864778.533927,85538.276826,1870,468,uji pembanding tanpa Trash (roadmap §3.4 poin 7); fold sama dengan baris 44 fitur
+2,kg | semua fitur tanpa Trash (43) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,RF,0.990202,0.001035,659.545597,27.96078,913.915884,44.293167,837204.127604,80649.256762,1870,468,uji pembanding tanpa Trash (roadmap §3.4 poin 7); fold sama dengan baris 44 fitur
+2,kg | semua fitur tanpa Trash (43) | dedup | default,Paddy yield (kg),RepeatedKFold 5x3,SVR,0.990245,0.001057,714.654094,32.362197,911.832239,45.7945,833535.168864,83718.584598,1870,468,uji pembanding tanpa Trash (roadmap §3.4 poin 7); fold sama dengan baris 44 fitur
