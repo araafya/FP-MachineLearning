@@ -58,7 +58,7 @@ FP-MachineLearning/
 ├── Roadmap/
 │   └── roadmap.md                    ← dokumen ini
 ├── Modeling/
-│   ├── 01_baseline_paper.ipynb       ← Sk 1 (Aira)      ⏳
+│   ├── 01_baseline_paper.ipynb       ← Sk 1 (Aira)      ✅
 │   ├── 02_split_and_cv.ipynb         ← Sk 2 (Gabby)     ⏳
 │   ├── 03_tuning.ipynb               ← Sk 3 (Toriq)     ✅
 │   ├── 04_feature_selection.ipynb    ← Sk 4 (Arfy)      ⏳
@@ -117,6 +117,7 @@ FP-MachineLearning/
 2. **10 fitur input = Hectares × konstanta.** Seedrate, LP_Mainfield, Nursery area, LP_nurseryarea, DAP, Weed, Urea, Potash, Micronutrients, Pest: dosis per hektar-nya **hanya 1 nilai unik** (korelasi 1,000 dengan Hectares). Fitur-fitur ini **tidak membawa informasi baru**.
 3. **Cuaca = label Agriblock.** 28 kolom cuaca hanya punya **6 profil unik**, tepat satu per Agriblock. Model tidak bisa membedakan efek cuaca dari efek lokasi.
 4. **Duplikat bocor ke test.** Pada split 80:20 tanpa dedup, **150 dari 558 baris test (27%) identik dengan baris di train**, sehingga skor terlalu optimis.
+   - ⚠️ **Cara menghitungnya: kunci = SELURUH baris (fitur + target), bukan fitur saja.** Dataset hanya punya **411 vektor fitur unik** untuk 2.338 baris unik (lihat poin 2 & 3), jadi kunci fitur-saja akan menuduh ~54% baris test 1B "bocor" padahal targetnya berbeda. Dengan kunci baris penuh: 1A = 150/558, 1B = **0/468** ✔. Angka 150 bergantung `random_state` (dipakai 42); jangan jadikan invarian lintas seed.
 5. **Gotcha teknis:** nama kolom `'Hectares '` punya **spasi di belakang**. Selalu jalankan `data.columns = data.columns.str.strip()` di awal.
 6. **⚠️ Data TERURUT berdasarkan `Hectares` (6 ha → 1 ha).** `cross_validate(..., cv=5)` / `cross_val_score(..., cv=5)` tanpa shuffle memakai `KFold` **tanpa acak**, sehingga tiap fold berisi ukuran lahan yang berbeda dari data train-nya. Bukti (RF, target kg): `cv=5` → R² per fold **−0,37 / 0,71 / −0,19 / −4,96 / −0,78**; `KFold(5, shuffle=True, random_state=42)` → **0,99** di semua fold. **Jangan pernah pakai `cv=5` (angka) — selalu objek CV yang di-shuffle.** `train_test_split` dan `RepeatedKFold` sudah otomatis mengacak.
 7. **❓ Pertanyaan terbuka — `Trash (in bundles)`.** Trash per hektar hanya punya 3 nilai (80/90/100 bundle/ha), jadi Trash ≈ Hectares × konstanta. Kalau Trash (jerami/sisa tanaman) **diukur setelah panen**, secara metodologi ia **tidak boleh** jadi input prediksi (informasinya belum tersedia saat prediksi dibuat). Cek awal: membuang Trash **tidak mengubah skor** (yield/ha RF 0,405 → 0,406; target kg tetap 0,990), jadi dampak praktisnya kecil. **Keputusan tim (belum diambil):** (a) tetap dipakai untuk konsistensi dengan Sk 3 & 5 yang sudah jalan + tulis di limitasi, atau (b) dibuang di semua skenario. Sampai diputuskan, **jangan ubah fitur**, tapi tiap PJ boleh menambah 1 baris uji "tanpa Trash" sebagai pembanding.
@@ -363,6 +364,7 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 | **5C** (kg/ha, tuned, test 80:20) | RF 0,487, DT 0,475 → hanya sedikit di atas Naive (Hectares) 0,461. |
 | **5D** (permutation importance per kelompok) | Luas lahan ≈ 0,93; Trash ≈ 0,04; lokasi/cuaca, varietas, tanah, persemaian ≈ 0. |
 | **6** (kg/ha, LOGO-Agriblock) | RF 0,482 ≈ Naive (Hectares) 0,487 → lokasi/cuaca hampir tidak berpengaruh, model tetap stabil di lokasi baru. |
+| **1A / 1B** (replikasi paper, holdout 80:20) | **1A** (`dup`, target mentah): LR 0,9894 / KNN 0,9908 / DT 0,9899 / RF 0,9903 → cocok paper (±0,002), tetapi **SVR R² = −0,0097 (MAE 7.477 kg)** ≈ paper (−0,0121) ⇒ bug SVR tanpa target scaling berhasil direplikasi. **1A + target scaling**: SVR 0,9904 (MAE 686 kg, ΔR² +1,0001), model lain berubah ≤ 0,000007. **1B** (`dedup` + scaling, 1.870/468): semua model 0,9875–0,9890, Naive (Hectares) 0,9895 tetap tertinggi (5/5 model ≤ baseline) ⇒ **tidak ada model yang mengalahkan baseline naif**. Kebocoran duplikat: 1A 150/558 (26,9%) → 1B **0/468**. |
 
 ---
 
@@ -399,7 +401,7 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 
 | Anggota                               | Skenario | Tugas                                                                                                                                              | Output                              |
 | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Aira (Rafa Rizki Aira Swala)          | 1A & 1B  | Replikasi paper, baseline bersih (dedup + target scaling + baseline naif); opsional: pindahkan template ke `Modeling/utils.py`               | `01_baseline_paper.ipynb`           |
+| Aira (Rafa Rizki Aira Swala)          | 1A & 1B ✅ | Replikasi paper, baseline bersih (dedup + target scaling + baseline naif); opsional: pindahkan template ke `Modeling/utils.py`               | `01_baseline_paper.ipynb` ✅        |
 | Gabby (Kadek Nathania Gavrila Astika) | 2        | Split 80:20 vs 70:30 + Repeated 5-fold CV (mean ± std), boxplot R²                                                                                 | `02_split_and_cv.ipynb`             |
 | Toriq (A. Toriq Azhar)                | 3        | GridSearchCV untuk KNN, DT, RF, SVR (+ Ridge opsional), skor before/after                                                                          | `03_tuning.ipynb`                   |
 | Arfy (Dinnetza Araafya Yudetti)       | 4        | Seleksi fitur: (a) semua, (b) tanpa 10 fitur redundan, (c) compact 5 fitur                                                                         | `04_feature_selection.ipynb`        |
@@ -409,7 +411,7 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 ### Urutan kerja (update 2 Des)
 
 1. Template acuan = `Modeling/03_tuning.ipynb` (kg) / `05_yield_per_ha.ipynb` (kg/ha). **Tidak perlu menunggu `utils.py`.**
-2. **Aira (Sk 1), Gabby (Sk 2), Arfy (Sk 4)** mulai sekarang, paralel.
+2. **Aira (Sk 1)** ✅ **selesai** → `01_baseline_paper.ipynb` + `Results/results_sk1.csv` (21 baris = 3 setup × 7 model) + 3 figur `sk1_*.png`; hasil di §7 (baris 1A/1B). **Gabby (Sk 2), Arfy (Sk 4)** lanjut paralel.
 3. **Toriq** menjalankan ulang Sk 3: grid baru (§7), KNN `kd_tree`, `Naive (Hectares)` baku (one-hot), dan perbarui kesimpulan (§7 "Hasil" Sk 3). Perbaiki juga teks "Tersimpan: results_all.csv" → `results_sk3.csv`.
 4. **Elyne** menerapkan perbaikan Sk 5: pembanding `Naive (Hectares)` di `compare_top`, grid baru, plot Actual vs Predicted + residual, varian Hectares one-hot, rename figur `s5_*`/`s6_*` → `sk5_*`/`sk6_*`, std LOGO pakai ddof=0, teks `results_all.csv` → `results_sk5_6.csv`.
 5. Integrasi: gabungkan semua `Results/results_sk*.csv` (lihat §2), lalu tulis laporan.
