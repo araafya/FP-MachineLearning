@@ -33,7 +33,7 @@
 | Anggota         | Maria Putu Evelyne Corena Puryatma (5054251011), Rafa Rizki Aira Swala (5054251017), Dinnetza Araafya Yudetti (5054251018), A. Toriq Azhar (5054251047), Kadek Nathania Gavrila Astika (5054251050)                   |
 | Latar belakang  | Padi = makanan pokok Indonesia → prediksi panen membantu perencanaan produksi & kebijakan pangan                                                                                                                      |
 | Paper pendukung | Yohandoko & Supriyanto (2023), _Panel Data Analysis on Rice Production in Indonesia 2018–2021_ (IJMSC) — konteks kebijakan Indonesia (pupuk subsidi, irigasi), **bukan** metode ML. Pakai hanya untuk latar belakang. |
-| Status          | ✅ Proposal · ✅ EDA · ✅ Skenario 3 (Toriq, merged; perlu run ulang dengan grid baru) · ✅ Skenario 5–6 (Elyne, merged; perbaikan minor menyusul) · ⏳ Skenario 1 (Aira) · ⏳ Skenario 2 (Gabby) · ⏳ Skenario 4 (Arfy) · ⏳ Laporan/PPT akhir |
+| Status          | ✅ Proposal · ✅ EDA · ✅ Skenario 3 (Toriq, merged; perlu run ulang dengan grid baru) · ✅ Skenario 5–6 (Elyne, merged; perbaikan minor menyusul) · ⏳ Skenario 1 (Aira) · ⏳ Skenario 2 (Gabby) · ✅ Skenario 4 (Arfy, merged) · ⏳ Laporan/PPT akhir |
 
 > ⚠️ Dataset berasal dari **India**, bukan Indonesia. Di laporan, tulis "relevan untuk konteks ketahanan pangan Indonesia", jangan klaim datanya dari Indonesia.
 
@@ -61,7 +61,7 @@ FP-MachineLearning/
 │   ├── 01_baseline_paper.ipynb       ← Sk 1 (Aira)      ✅
 │   ├── 02_split_and_cv.ipynb         ← Sk 2 (Gabby)     ⏳
 │   ├── 03_tuning.ipynb               ← Sk 3 (Toriq)     ✅
-│   ├── 04_feature_selection.ipynb    ← Sk 4 (Arfy)      ⏳
+│   ├── 04_feature_selection.ipynb    ← Sk 4 (Arfy)      ✅
 │   └── 05_yield_per_ha.ipynb         ← Sk 5–6 (Elyne)   ✅
 └── Results/
     ├── results_sk1.csv … results_sk5_6.csv   ← 1 file per skenario, kolom sama (RESULT_COLS)
@@ -404,7 +404,7 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 | Aira (Rafa Rizki Aira Swala)          | 1A & 1B ✅ | Replikasi paper, baseline bersih (dedup + target scaling + baseline naif); opsional: pindahkan template ke `Modeling/utils.py`               | `01_baseline_paper.ipynb` ✅        |
 | Gabby (Kadek Nathania Gavrila Astika) | 2        | Split 80:20 vs 70:30 + Repeated 5-fold CV (mean ± std), boxplot R²                                                                                 | `02_split_and_cv.ipynb`             |
 | Toriq (A. Toriq Azhar)                | 3        | GridSearchCV untuk KNN, DT, RF, SVR (+ Ridge opsional), skor before/after                                                                          | `03_tuning.ipynb`                   |
-| Arfy (Dinnetza Araafya Yudetti)       | 4        | Seleksi fitur: (a) semua, (b) tanpa 10 fitur redundan, (c) compact 5 fitur                                                                         | `04_feature_selection.ipynb`        |
+| Arfy (Dinnetza Araafya Yudetti)       | 4 ✅      | Seleksi fitur: (a) semua, (b) tanpa 10 fitur redundan, (c) compact 5 fitur                                                                         | `04_feature_selection.ipynb` ✅     |
 | Elyne (Maria Putu Evelyne C. P.)      | 5 & 6 ⭐ | Target yield/ha: CV + tuning + permutation importance; Leave-One-Agriblock-Out                                                                     | `05_yield_per_ha.ipynb`             |
 | Semua                                 | –        | Isi `Results/results_sk{n}.csv` masing-masing, figur, laporan & PPT akhir                                                                          | –                                   |
 
