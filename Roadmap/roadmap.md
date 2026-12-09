@@ -4,14 +4,16 @@
 > Baca sampai habis sebelum mengerjakan bagian mana pun. Kalau ada yang bertentangan
 > dengan dokumen ini, tanya dulu di grup — jangan diputuskan sendiri.
 >
-> **Versi: 2 Des 2026 (final).** Semua angka acuan di §4 dan §7 sudah dihitung ulang dengan konvensi final
-> (dedup, CV di-shuffle, KNN `kd_tree`, target scaling, definisi baku `Naive (Hectares)`).
+> **Versi: 9 Des 2026.** Angka acuan di §4 dan §7 dihitung dengan konvensi final
+> (dedup, CV di-shuffle, KNN `kd_tree`, target scaling, definisi baku `Naive (Hectares)`) dan sudah dicocokkan
+> dengan `Results/results_sk*.csv`.
 > Perubahan utama dari versi proposal:
 > - 1 CSV per skenario + skema kolom baku (§2, §6 "Definisi baku")
 > - ⚠️ data terurut per Hectares → CV **wajib shuffle**, `cv=5` dilarang (§3.4, §6)
 > - KNN `algorithm='kd_tree'` (§6); grid tuning diperluas + pengecualian batas alami (§7)
 > - ⚠️ `Naive (Hectares)` = **rata-rata target per nilai Hectares** (one-hot), untuk SEMUA skenario (§6)
-> - Pertanyaan terbuka soal `Trash` (§3.4 poin 7); git workflow (§10)
+> - Keputusan soal `Trash` (§3.4 poin 7); git workflow (§10)
+> - Hasil tiap skenario **tidak** ditulis di roadmap. Angka resmi ada di `Results/results_sk*.csv` (§7)
 
 ---
 
@@ -33,7 +35,7 @@
 | Anggota         | Maria Putu Evelyne Corena Puryatma (5054251011), Rafa Rizki Aira Swala (5054251017), Dinnetza Araafya Yudetti (5054251018), A. Toriq Azhar (5054251047), Kadek Nathania Gavrila Astika (5054251050)                   |
 | Latar belakang  | Padi = makanan pokok Indonesia → prediksi panen membantu perencanaan produksi & kebijakan pangan                                                                                                                      |
 | Paper pendukung | Yohandoko & Supriyanto (2023), _Panel Data Analysis on Rice Production in Indonesia 2018–2021_ (IJMSC) — konteks kebijakan Indonesia (pupuk subsidi, irigasi), **bukan** metode ML. Pakai hanya untuk latar belakang. |
-| Status          | ✅ Proposal · ✅ EDA · ✅ Skenario 3 (Toriq, merged; perlu run ulang dengan grid baru) · ✅ Skenario 5–6 (Elyne, merged; perbaikan minor menyusul) · ⏳ Skenario 1 (Aira) · ⏳ Skenario 2 (Gabby) · ✅ Skenario 4 (Arfy, merged) · ⏳ Laporan/PPT akhir |
+| Status          | ✅ Proposal · ✅ EDA · ✅ Skenario 1–5 (notebook + CSV + figur) · ⏳ Integrasi hasil · ⏳ Laporan/PPT akhir |
 
 > ⚠️ Dataset berasal dari **India**, bukan Indonesia. Di laporan, tulis "relevan untuk konteks ketahanan pangan Indonesia", jangan klaim datanya dari Indonesia.
 
@@ -43,36 +45,35 @@
 
 ```
 FP-MachineLearning/
-├── README.md                         ← proposal versi teks
+├── README.md                         ← ringkasan proyek & hasil
 ├── Dataset/
-│   ├── Paddy/paddydataset.csv        ← ✅ DATASET KITA
-│   └── Students-Dropout-.../data.csv ← ❌ sisa, ABAIKAN (bukan dataset FP)
+│   └── Paddy/paddydataset.csv        ← ✅ DATASET KITA
 ├── EDA and Preprocessing/
 │   ├── notebook.ipynb                ← EDA (cell 0–19)
 │   ├── notes.md                      ← kosong
 │   └── target_distribution.png       ← dipakai di PPT
 ├── Paper/
 │   ├── Comparative_Analysis_...pdf   ← paper acuan utama
-│   ├── 16.+IJMSC...pdf               ← paper konteks Indonesia
-│   └── FP ML SEM 3_Paddy.pdf         ← PPT proposal (Canva, 12 slide)
+│   └── 16.+IJMSC...pdf               ← paper konteks Indonesia
 ├── Roadmap/
-│   └── roadmap.md                    ← dokumen ini
+│   ├── roadmap.md                    ← dokumen ini
+│   └── FP ML SEM 3_Paddy.pdf         ← PPT proposal (Canva, 12 slide)
 ├── Modeling/
 │   ├── 01_baseline_paper.ipynb       ← Sk 1 (Aira)      ✅
-│   ├── 02_split_and_cv.ipynb         ← Sk 2 (Gabby)     ⏳
+│   ├── 02_split_and_cv.ipynb         ← Sk 2 (Gabby)     ✅
 │   ├── 03_tuning.ipynb               ← Sk 3 (Toriq)     ✅
 │   ├── 04_feature_selection.ipynb    ← Sk 4 (Arfy)      ✅
-│   └── 05_yield_per_ha.ipynb         ← Sk 5–6 (Elyne)   ✅
+│   └── 05_yield_per_ha.ipynb         ← Sk 5 (Elyne)     ✅
 └── Results/
-    ├── results_sk1.csv … results_sk5_6.csv   ← 1 file per skenario, kolom sama (RESULT_COLS)
-    ├── sk3_best_params.json                  ← best params Skenario 3
-    └── figures/                              ← nama file: sk{n}_*.png (figur lama s5_*/s6_* akan di-rename ke sk5_*/sk6_*)
+    ├── results_sk1.csv … results_sk5.csv   ← 1 file per skenario, kolom sama (RESULT_COLS)
+    ├── sk3_best_params.json                ← best params Skenario 3
+    └── figures/                            ← nama file: sk{n}_*.png
 ```
 
 > **Kenapa 1 CSV per skenario?** Kalau semua menulis ke satu file, pasti conflict saat merge PR.
 > Di tahap integrasi, semua file digabung:
 > `pd.concat([pd.read_csv(f, dtype={'scenario': str}) for f in sorted(Path('Results').glob('results_sk*.csv'))], ignore_index=True)`
-> (`dtype={'scenario': str}` wajib, supaya `'1A'`/`'1B'` dan `5`/`6` bertipe sama setelah digabung.)
+> (`dtype={'scenario': str}` wajib, supaya `'1A'`/`'4a'` dan `'2'`/`'5'` bertipe sama setelah digabung.)
 
 ---
 
@@ -113,14 +114,16 @@ FP-MachineLearning/
 
 ### 3.4 ⚠️ Temuan struktural PENTING (wajib dipahami semua agen)
 
-1. **`Hectares` mendominasi target.** Korelasi 0,995. Yield per hektar stabil: 5.410–6.469 kg/ha (data asli: mean 5.990, std 283; **setelah dedup: mean 5.985, std 289** — angka setelah dedup yang dipakai di Sk 5–6).
+1. **`Hectares` mendominasi target.** Korelasi 0,995. Yield per hektar stabil: 5.410–6.469 kg/ha (data asli: mean 5.990, std 283; **setelah dedup: mean 5.985, std 289** — angka setelah dedup yang dipakai di Sk 5).
 2. **10 fitur input = Hectares × konstanta.** Seedrate, LP_Mainfield, Nursery area, LP_nurseryarea, DAP, Weed, Urea, Potash, Micronutrients, Pest: dosis per hektar-nya **hanya 1 nilai unik** (korelasi 1,000 dengan Hectares). Fitur-fitur ini **tidak membawa informasi baru**.
 3. **Cuaca = label Agriblock.** 28 kolom cuaca hanya punya **6 profil unik**, tepat satu per Agriblock. Model tidak bisa membedakan efek cuaca dari efek lokasi.
 4. **Duplikat bocor ke test.** Pada split 80:20 tanpa dedup, **150 dari 558 baris test (27%) identik dengan baris di train**, sehingga skor terlalu optimis.
    - ⚠️ **Cara menghitungnya: kunci = SELURUH baris (fitur + target), bukan fitur saja.** Dataset hanya punya **411 vektor fitur unik** untuk 2.338 baris unik (lihat poin 2 & 3), jadi kunci fitur-saja akan menuduh ~54% baris test 1B "bocor" padahal targetnya berbeda. Dengan kunci baris penuh: 1A = 150/558, 1B = **0/468** ✔. Angka 150 bergantung `random_state` (dipakai 42); jangan jadikan invarian lintas seed.
 5. **Gotcha teknis:** nama kolom `'Hectares '` punya **spasi di belakang**. Selalu jalankan `data.columns = data.columns.str.strip()` di awal.
 6. **⚠️ Data TERURUT berdasarkan `Hectares` (6 ha → 1 ha).** `cross_validate(..., cv=5)` / `cross_val_score(..., cv=5)` tanpa shuffle memakai `KFold` **tanpa acak**, sehingga tiap fold berisi ukuran lahan yang berbeda dari data train-nya. Bukti (RF, target kg): `cv=5` → R² per fold **−0,37 / 0,71 / −0,19 / −4,96 / −0,78**; `KFold(5, shuffle=True, random_state=42)` → **0,99** di semua fold. **Jangan pernah pakai `cv=5` (angka) — selalu objek CV yang di-shuffle.** `train_test_split` dan `RepeatedKFold` sudah otomatis mengacak.
-7. **❓ Pertanyaan terbuka — `Trash (in bundles)`.** Trash per hektar hanya punya 3 nilai (80/90/100 bundle/ha), jadi Trash ≈ Hectares × konstanta. Kalau Trash (jerami/sisa tanaman) **diukur setelah panen**, secara metodologi ia **tidak boleh** jadi input prediksi (informasinya belum tersedia saat prediksi dibuat). Cek awal: membuang Trash **tidak mengubah skor** (yield/ha RF 0,405 → 0,406; target kg tetap 0,990), jadi dampak praktisnya kecil. **Keputusan tim (belum diambil):** (a) tetap dipakai untuk konsistensi dengan Sk 3 & 5 yang sudah jalan + tulis di limitasi, atau (b) dibuang di semua skenario. Sampai diputuskan, **jangan ubah fitur**, tapi tiap PJ boleh menambah 1 baris uji "tanpa Trash" sebagai pembanding.
+7. **✅ Keputusan tim — `Trash (in bundles)`.** Trash per hektar hanya punya 3 nilai (80/90/100 bundle/ha), dan nilainya praktis sama dengan kode varietas (CO_43 = 90, delux ponni = 80, ponmani = 100; 1 baris pengecualian). Jadi Trash ≈ Hectares × kode varietas. Kalau Trash (jerami/sisa tanaman) **diukur setelah panen**, secara metodologi ia **tidak boleh** jadi input prediksi (informasinya belum tersedia saat prediksi dibuat).
+   - **Keputusan:** hasil utama semua skenario **tetap memakai 44 fitur** (termasuk Trash), jadi tidak ada notebook yang perlu di-run ulang.
+   - **Di laporan:** Trash ditulis sebagai **limitasi** (berpotensi bocor), dengan bukti dari uji pembanding tanpa Trash di Sk 2 dan Sk 5 (Sk 4 set c juga tanpa Trash): membuang Trash tidak mengubah skor maupun kesimpulan (selisih < 1 std).
 
 ---
 
@@ -146,7 +149,7 @@ FP-MachineLearning/
 | K5 | Tidak membahas **redundansi fitur** | Lihat §3.4 poin 2–3. |
 | K6 | Klaim preprocessing tidak sesuai data | Paper menyebut imputasi missing value & penanganan outlier, padahal datanya tidak punya keduanya. |
 | K7 | Hanya melaporkan R² & RMSE di tabel hasil | MAE & MSE disebut di metode tapi tidak dilaporkan. |
-| K8 | Limitasi "dataset region-specific" disebut, tapi tidak diuji | Bisa diuji parsial dengan **Leave-One-Agriblock-Out**. |
+| K8 | Limitasi "dataset region-specific" disebut, tapi tidak diuji | Tidak bisa diuji di dataset ini: semua data dari satu wilayah (6 Agriblock), dan cuaca = profil Agriblock (§3.4 poin 3). Ditulis sebagai limitasi. |
 
 ---
 
@@ -156,10 +159,9 @@ FP-MachineLearning/
 2. **Pipeline yang bersih dari leakage:** dedup sebelum split, scaler di dalam `Pipeline`, target scaling untuk SVR.
 3. **Evaluasi yang robust:** repeated K-fold CV dengan mean ± std, bukan satu split.
 4. **Seleksi fitur berbasis EDA:** 44 fitur → ~5 fitur esensial tanpa kehilangan akurasi (cek awal: RF R² 0,9902 dengan `Hectares, Agriblock, Variety, Soil Types, Nursery`, setara semua fitur 0,9902).
-5. **⭐ Target produktivitas: yield per hektar (kg/ha).** Pertanyaan yang lebih bermakna untuk petani: _"di luar luas lahan, apa yang membuat panen per hektar lebih tinggi?"_ Hasil Sk 5: R² model default hanya **0,36–0,46**, dan **baseline rata-rata per luas lahan (`Naive (Hectares)`, R² 0,49) mengalahkan semua model default**. Setelah tuning, model terbaik hanya sedikit di atas baseline. Batas atas R² dengan fitur yang tersedia ≈ 0,59.
-6. **Uji generalisasi lokasi:** Leave-One-Agriblock-Out pada target yield/ha (cek awal: RF 0,48, LR 0,36, SVR 0,34).
+5. **⭐ Target produktivitas: yield per hektar (kg/ha).** Pertanyaan yang lebih bermakna untuk petani: _"di luar luas lahan, apa yang membuat panen per hektar lebih tinggi?"_ Hasil Sk 5: R² model default hanya **0,36–0,46**, dan **baseline rata-rata per luas lahan (`Naive (Hectares)`, R² 0,49) mengalahkan semua model default**. Setelah tuning, model terbaik hanya setara baseline (selisih < 1 std). Batas atas R² dengan fitur yang tersedia ≈ 0,59.
 
-> Narasi untuk presentasi (diperbarui setelah hasil Sk 3 & 5–6):
+> Narasi untuk presentasi (diperbarui setelah hasil Sk 3 & 5):
 > _"Paper acuan melaporkan R² 0,99, tapi angka itu hampir seluruhnya dijelaskan oleh luas lahan. Setelah metodologinya kami perbaiki dan targetnya kami ganti menjadi **produktivitas per hektar**, faktor dominan tetap kategori luas lahan. Lokasi/cuaca, varietas, jenis tanah, dan persemaian hampir tidak menambah informasi pada dataset ini. Ini batasan data, bukan kegagalan model."_
 
 ---
@@ -277,11 +279,11 @@ RESULT_COLS = ['scenario', 'setup', 'target', 'evaluation', 'model',
 ```
 | Kolom | Nilai yang dipakai |
 | --- | --- |
-| `scenario` | string: `'1A'`, `'1B'`, `'2'`, `'3'`, `'4a'`, `'4b'`, `'4c'`, `'5'`, `'6'` |
+| `scenario` | string: `'1A'`, `'1B'`, `'2'`, `'3'`, `'4a'`, `'4b'`, `'4c'`, `'5'` |
 | `target` | `'Paddy yield (kg)'` atau `'yield_per_ha (kg/ha)'` (persis) |
 | `setup` | `'<target> \| <fitur> \| <dup/dedup> \| <default/tuned>'`, contoh `'kg \| semua fitur \| dedup \| default'` |
-| `evaluation` | `'Holdout 80:20'`, `'Holdout 70:30'`, `'RepeatedKFold 5x3'`, `'CV 5-fold (train 80:20)'`, `'RepeatedKFold 5x3 (train 80:20)'`, `'LOGO Agriblock (...)'` |
-| `model` | `'Naive (Hectares)'`, `'LR'`, `'Ridge'`, `'KNN'`, `'DT'`, `'RF'`, `'SVR'` |
+| `evaluation` | `'Holdout 80:20'`, `'Holdout 70:30'`, `'RepeatedKFold 5x3'`, `'CV 5-fold (train 80:20)'`, `'RepeatedKFold 5x3 (train 80:20)'` |
+| `model` | `'Naive (Hectares)'`, `'LR'`, `'Ridge'`, `'KNN'`, `'DT'`, `'RF'`, `'SVR'`; baseline tambahan: `'Naive (Hectares, linear)'` (Sk 1), `'Naive (mean)'` = `DummyRegressor(strategy='mean')` (Sk 5) |
 | `*_std` | `np.std` (ddof=0, default numpy/`cross_validate`); kosong untuk holdout tunggal |
 
 **3. Nama figur:** `Results/figures/sk{n}_<deskripsi>.png` (contoh `sk2_cv_boxplot.png`, `sk5_permutation_importance.png`).
@@ -290,7 +292,7 @@ RESULT_COLS = ['scenario', 'setup', 'target', 'evaluation', 'model',
 
 ## 7. Skenario Eksperimen (Final)
 
-Skenario 1–4 **sama seperti proposal**. Skenario 5–6 adalah **tambahan inovasi**.
+Skenario 1–4 **sama seperti proposal**. Skenario 5 adalah **tambahan inovasi**.
 
 | #        | Nama                  | Setup                                                                                                                                       | Tujuan                                                               | Output wajib                              |
 | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------- |
@@ -300,7 +302,6 @@ Skenario 1–4 **sama seperti proposal**. Skenario 5–6 adalah **tambahan inova
 | **3**    | Hyperparameter tuning | `GridSearchCV(cv=KFold(5, shuffle=True, random_state=42))` di data train 80:20; test hanya untuk evaluasi akhir                              | Optimasi parameter                                                   | Best params + skor sebelum/sesudah        |
 | **4**    | Seleksi fitur         | Dedup, default, `RepeatedKFold(5, 3)`: (a) semua fitur, (b) buang 10 fitur redundan (Trash tetap, sampai diputuskan), (c) compact: Hectares + Agriblock + Variety + Soil Types + Nursery | Apakah fitur esensial saja cukup                                     | Tabel (a)/(b)/(c)                         |
 | **5** ⭐ | Target yield/ha       | Target = `yield / Hectares`, ulang Skenario 2–3                                                                                             | Prediksi **produktivitas**, perbandingan model jadi bermakna         | Tabel R²/MAE (kg/ha) + feature importance |
-| **6** ⭐ | Generalisasi lokasi   | `LeaveOneGroupOut(groups=Agriblock)` pada target yield/ha                                                                                   | Uji limitasi "region-specific" paper                                 | R² per agriblock yang di-hold-out         |
 
 ### Grid tuning (Skenario 3 & 5) — diperluas
 
@@ -332,7 +333,7 @@ param_grids = {
 ```
 
 **Catatan per skenario:**
-- **Sk 3 (✅):** sudah jalan dengan grid lama → **run ulang dengan grid di atas**.
+- **Sk 3:** tuning dengan grid di atas, ditambah perluasan 1× untuk best param yang jatuh di ujung grid.
 - **Sk 5:** tuning dilakukan **sendiri** di target kg/ha. Best params Sk 3 (target kg, `Results/sk3_best_params.json`) hanya pembanding, tidak dipakai langsung karena targetnya beda.
 - **Sk 5 (tambahan):** varian `Hectares` di-one-hot. Efek luas lahan ke yield/ha **tidak linear** (1–3 ha ≈ 5.740, 4 ha ≈ 6.109, 5 ha ≈ 6.203, 6 ha ≈ 6.043 kg/ha), jadi LR/SVR dengan Hectares numerik tidak bisa menangkapnya (cek awal: LR 0,360 → 0,502 dengan Hectares one-hot).
 
@@ -344,27 +345,18 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 
 | Setup | LR | KNN (kd_tree) | DT | RF | SVR | Naive (Hectares) | Naive linear |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1A: dengan duplikat, split 80:20, target tidak di-scale | 0,9894 | 0,9909 | 0,9899 | 0,9903 | **−0,0097** | **0,9911** | 0,9889 |
-| 1A + target scaling (bukti K3) | 0,9894 | 0,9909 | 0,9899 | 0,9903 | 0,9904 | 0,9911 | 0,9889 |
-| 1B: dedup, split 80:20, target di-scale | 0,9878 | 0,9888 | 0,9888 | 0,9890 | 0,9888 | **0,9895** | 0,9875 |
-| 1B: MAE (kg) | 768 | 701 | 702 | 696 | 764 | 672 | 763 |
-| 2: dedup, RepeatedKFold 5×3 | 0,9890 ± 0,0013 | 0,9900 ± 0,0013 | 0,9899 ± 0,0011 | 0,9902 ± 0,0010 | 0,9903 ± 0,0011 | **0,9909 ± 0,0012** | 0,9886 ± 0,0014 |
+| 1A: dengan duplikat, split 80:20, target tidak di-scale | 0,9894 | 0,9908 | 0,9899 | 0,9903 | **−0,0097** | **0,9911** | 0,9889 |
+| 1A + target scaling (bukti K3) | 0,9894 | 0,9908 | 0,9899 | 0,9903 | 0,9904 | 0,9911 | 0,9889 |
+| 1B: dedup, split 80:20, target di-scale | 0,9878 | 0,9889 | 0,9888 | 0,9890 | 0,9888 | **0,9895** | 0,9875 |
+| 1B: MAE (kg) | 768 | 692 | 702 | 696 | 764 | 672 | 763 |
+| 2: dedup, RepeatedKFold 5×3 | 0,9890 ± 0,0013 | 0,9899 ± 0,0012 | 0,9899 ± 0,0011 | 0,9902 ± 0,0010 | 0,9903 ± 0,0011 | **0,9909 ± 0,0012** | 0,9886 ± 0,0014 |
 | 5: yield/ha, RepeatedKFold 5×3 | 0,360 ± 0,038 | 0,406 ± 0,045 | 0,380 ± 0,041 | 0,405 ± 0,039 | 0,459 ± 0,035 | **0,493 ± 0,033** | – |
-| 6: yield/ha, LOGO-Agriblock | 0,358 | 0,383 | 0,413 | 0,482 | 0,337 | 0,487 | – |
 
-> Catatan: KNN 1A = 0,9909 dengan `kd_tree` (0,9904 dengan algoritma default) → bukti kenapa `kd_tree` diwajibkan.
+> Catatan: KNN 1A = 0,9908 dengan `kd_tree` (0,9904 dengan algoritma default) → bukti kenapa `kd_tree` diwajibkan.
+> Angka KNN masih bisa beda di desimal ke-4 (MAE beberapa kg) antar versi library karena banyak tetangga berjarak sama; itu noise, bukan kesalahan.
 > **Temuan penting:** pada model **default**, `Naive (Hectares)` ≥ semua model, baik target kg maupun kg/ha.
 
-### Hasil yang sudah ada (dari notebook yang sudah di-merge)
-
-| Skenario | Temuan utama |
-| -------- | ------------ |
-| **3** (kg, tuned, RepeatedKFold 5×3 di train) | RF 0,9918 ± 0,0009 ≈ DT 0,9917 ≈ SVR 0,9913 ≈ KNN 0,9911 → **setara** (< 1 std). LR/Ridge 0,9893. Notebook saat ini memakai baseline **linear** (0,9890, MAE 737) sehingga model tuned tampak unggul ±135 kg. Terhadap `Naive (Hectares)` baku (0,9913 ± 0,0008, MAE 609) model tuned **setara** (selisih 0,0005 < 1 std, ±7 kg MAE). Test 80:20: RF tuned 0,9903 vs baseline baku 0,9895. → perlu diperbarui saat run ulang. Klaim paper "LR terbaik" tidak didukung (LR/Ridge justru terendah). |
-| **5A** (kg/ha, default, RepeatedKFold 5×3) | **Naive (Hectares) 0,493 > semua model**: SVR 0,459, KNN 0,406, RF 0,405, DT 0,380, LR 0,360. Batas atas R² dengan fitur yang ada ≈ 0,59 (in-sample). |
-| **5C** (kg/ha, tuned, test 80:20) | RF 0,487, DT 0,475 → hanya sedikit di atas Naive (Hectares) 0,461. |
-| **5D** (permutation importance per kelompok) | Luas lahan ≈ 0,93; Trash ≈ 0,04; lokasi/cuaca, varietas, tanah, persemaian ≈ 0. |
-| **6** (kg/ha, LOGO-Agriblock) | RF 0,482 ≈ Naive (Hectares) 0,487 → lokasi/cuaca hampir tidak berpengaruh, model tetap stabil di lokasi baru. |
-| **1A / 1B** (replikasi paper, holdout 80:20) | **1A** (`dup`, target mentah): LR 0,9894 / KNN 0,9908 / DT 0,9899 / RF 0,9903 → cocok paper (±0,002), tetapi **SVR R² = −0,0097 (MAE 7.477 kg)** ≈ paper (−0,0121) ⇒ bug SVR tanpa target scaling berhasil direplikasi. **1A + target scaling**: SVR 0,9904 (MAE 686 kg, ΔR² +1,0001), model lain berubah ≤ 0,000007. **1B** (`dedup` + scaling, 1.870/468): semua model 0,9875–0,9890, Naive (Hectares) 0,9895 tetap tertinggi (5/5 model ≤ baseline) ⇒ **tidak ada model yang mengalahkan baseline naif**. Kebocoran duplikat: 1A 150/558 (26,9%) → 1B **0/468**. |
+> **Hasil tiap skenario tidak ditulis di roadmap.** Angka resmi ada di `Results/results_sk*.csv` (satu-satunya sumber untuk laporan/PPT), dan ringkasannya dibagikan tiap PJ di grup.
 
 ---
 
@@ -372,9 +364,9 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 
 | Metrik | Satuan                     | Fungsi di laporan                           |
 | ------ | -------------------------- | ------------------------------------------- |
-| MAE    | kg (atau kg/ha di Sk. 5–6) | Error rata-rata, mudah dijelaskan ke petani |
-| MSE    | kg² (kg²/ha² di Sk. 5–6)   | Dilaporkan untuk kelengkapan                |
-| RMSE   | kg (kg/ha di Sk. 5–6)      | Menghukum error besar                       |
+| MAE    | kg (atau kg/ha di Sk. 5) | Error rata-rata, mudah dijelaskan ke petani |
+| MSE    | kg² (kg²/ha² di Sk. 5)   | Dilaporkan untuk kelengkapan                |
+| RMSE   | kg (kg/ha di Sk. 5)      | Menghukum error besar                       |
 | R²     | –                          | Proporsi variasi yang dijelaskan            |
 
 - **Pemilihan model terbaik:** MAE terendah + R² tertinggi (sesuai proposal), **dengan syarat** selisihnya > 1 std CV. Kalau tidak, pilih model paling sederhana/interpretable dan tulis bahwa performanya setara.
@@ -388,12 +380,11 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 1. Distribusi target (histogram + KDE + boxplot) — ✅ sudah (`target_distribution.png`)
 2. Hectares vs Yield (scatter + boxplot) — ✅ sudah (cell 15)
 3. Histogram yield per hektar — ✅ sudah (cell 16)
-4. Bar chart R² semua model + garis baseline naif (Skenario 1A/1B)
-5. Boxplot R² dari CV per model (Skenario 2) — sudah ada versi Sk 3 & Sk 5
-6. Actual vs Predicted + residual plot model terbaik (seperti Fig. 1 & 3 paper) — ✅ Sk 3; ⏳ Sk 5
-7. Tabel/bar perbandingan jumlah fitur vs R² (Skenario 4)
-8. Feature importance (permutation importance di **test/CV**, bukan train) untuk target yield/ha (Skenario 5) — ✅ (pakai panel **per kelompok**)
-9. R² per agriblock yang di-hold-out (Skenario 6) — ✅
+4. Bar chart R² semua model + garis baseline naif (Skenario 1A/1B) — ✅ (`sk1_r2_perbandingan.png`)
+5. Boxplot R² dari CV per model (Skenario 2) — ✅ (`sk2_cv_boxplot.png`; ada juga versi Sk 3 & Sk 5)
+6. Actual vs Predicted + residual plot model terbaik (seperti Fig. 1 & 3 paper) — ✅ Sk 3 & Sk 5 (`sk3_best_actual_vs_pred.png`, `sk5_best_actual_vs_pred.png`)
+7. Tabel/bar perbandingan jumlah fitur vs R² (Skenario 4) — ✅ (`sk4_feature_sets_r2_mae.png`)
+8. Feature importance (permutation importance di **test/CV**, bukan train) untuk target yield/ha (Skenario 5) — ✅ (`sk5_permutation_importance.png`, pakai panel **per kelompok**)
 
 ---
 
@@ -402,19 +393,18 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 | Anggota                               | Skenario | Tugas                                                                                                                                              | Output                              |
 | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | Aira (Rafa Rizki Aira Swala)          | 1A & 1B ✅ | Replikasi paper, baseline bersih (dedup + target scaling + baseline naif); opsional: pindahkan template ke `Modeling/utils.py`               | `01_baseline_paper.ipynb` ✅        |
-| Gabby (Kadek Nathania Gavrila Astika) | 2        | Split 80:20 vs 70:30 + Repeated 5-fold CV (mean ± std), boxplot R²                                                                                 | `02_split_and_cv.ipynb`             |
-| Toriq (A. Toriq Azhar)                | 3        | GridSearchCV untuk KNN, DT, RF, SVR (+ Ridge opsional), skor before/after                                                                          | `03_tuning.ipynb`                   |
+| Gabby (Kadek Nathania Gavrila Astika) | 2 ✅      | Split 80:20 vs 70:30 + Repeated 5-fold CV (mean ± std), boxplot R²                                                                                 | `02_split_and_cv.ipynb` ✅          |
+| Toriq (A. Toriq Azhar)                | 3 ✅      | GridSearchCV untuk KNN, DT, RF, SVR (+ Ridge opsional), skor before/after                                                                          | `03_tuning.ipynb` ✅                |
 | Arfy (Dinnetza Araafya Yudetti)       | 4 ✅      | Seleksi fitur: (a) semua, (b) tanpa 10 fitur redundan, (c) compact 5 fitur                                                                         | `04_feature_selection.ipynb` ✅     |
-| Elyne (Maria Putu Evelyne C. P.)      | 5 & 6 ⭐ | Target yield/ha: CV + tuning + permutation importance; Leave-One-Agriblock-Out                                                                     | `05_yield_per_ha.ipynb`             |
+| Elyne (Maria Putu Evelyne C. P.)      | 5 ⭐ ✅   | Target yield/ha: CV + tuning + permutation importance                                                                                              | `05_yield_per_ha.ipynb` ✅          |
 | Semua                                 | –        | Isi `Results/results_sk{n}.csv` masing-masing, figur, laporan & PPT akhir                                                                          | –                                   |
 
-### Urutan kerja (update 2 Des)
+### Urutan kerja (update 9 Des)
 
-1. Template acuan = `Modeling/03_tuning.ipynb` (kg) / `05_yield_per_ha.ipynb` (kg/ha). **Tidak perlu menunggu `utils.py`.**
-2. **Aira (Sk 1)** ✅ **selesai** → `01_baseline_paper.ipynb` + `Results/results_sk1.csv` (21 baris = 3 setup × 7 model) + 3 figur `sk1_*.png`; hasil di §7 (baris 1A/1B). **Gabby (Sk 2), Arfy (Sk 4)** lanjut paralel.
-3. **Toriq** menjalankan ulang Sk 3: grid baru (§7), KNN `kd_tree`, `Naive (Hectares)` baku (one-hot), dan perbarui kesimpulan (§7 "Hasil" Sk 3). Perbaiki juga teks "Tersimpan: results_all.csv" → `results_sk3.csv`.
-4. **Elyne** menerapkan perbaikan Sk 5: pembanding `Naive (Hectares)` di `compare_top`, grid baru, plot Actual vs Predicted + residual, varian Hectares one-hot, rename figur `s5_*`/`s6_*` → `sk5_*`/`sk6_*`, std LOGO pakai ddof=0, teks `results_all.csv` → `results_sk5_6.csv`.
-5. Integrasi: gabungkan semua `Results/results_sk*.csv` (lihat §2), lalu tulis laporan.
+1. **Skenario 1–5 selesai:** notebook, `Results/results_sk*.csv`, dan figur `sk{n}_*.png` sudah ada di `main`.
+2. **Sebelum submit:** bereskan poin §11 yang belum dicentang.
+3. **Integrasi:** gabungkan semua `Results/results_sk*.csv` (lihat §2), lalu cek tidak ada baris dobel (kunci `scenario, setup, evaluation, model`).
+4. **Laporan & PPT akhir:** semua angka dikutip dari CSV (satu sumber per angka), dan Trash ditulis di limitasi (§3.4 poin 7).
 
 ### Git workflow
 
@@ -423,20 +413,21 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 - `git pull` saat berada di branch sendiri **tidak** meng-update `main` → selalu cek `git branch --show-current`.
 - Jangan edit notebook atau CSV milik skenario orang lain.
 - Notebook harus lolos **Restart & Run All** sebelum PR.
+- ⚠️ Repo memakai workflow **auto-merge** (`.github/workflows/auto-merge-to-main.yml`): setiap push ke branch selain `main` **langsung di-merge ke `main`**, tanpa menunggu review PR. Cek `git status` / `git diff` dan pastikan notebook lolos Restart & Run All **sebelum push**.
 
 ## 11. Checklist Sebelum Submit
 
-- [ ] Semua notebook jalan dari atas sampai bawah tanpa error (Restart & Run All)
-- [ ] Path dataset relatif (`Dataset/Paddy/paddydataset.csv`), bukan path laptop pribadi
-- [ ] `random_state=42` di mana-mana
-- [ ] Tidak ada fit preprocessing di luar Pipeline
+- [ ] Semua notebook jalan dari atas sampai bawah tanpa error (Restart & Run All) — Sk 1–5 ✅; notebook EDA belum
+- [x] Path dataset relatif (`Dataset/Paddy/paddydataset.csv`), bukan path laptop pribadi
+- [x] `random_state=42` di mana-mana
+- [x] Tidak ada fit preprocessing di luar Pipeline
 - [ ] Semua angka di laporan/PPT cocok dengan `Results/results_sk*.csv`
-- [ ] `Naive (Hectares)` **baku** (rata-rata per ha, one-hot) ada di setiap tabel, dan model terbaik dibandingkan dengannya
-- [ ] Kolom CSV mengikuti `RESULT_COLS` dan label baku (§6 "Definisi baku")
-- [ ] Tidak ada best param di ujung grid (kecuali batas alami: `min_samples_leaf=1`, `max_depth=None`, `n_estimators`)
-- [ ] Semua CV memakai objek yang di-shuffle (tidak ada `cv=5` berbentuk angka)
-- [ ] KNN memakai `algorithm='kd_tree'`
-- [ ] Keputusan soal `Trash` sudah diambil dan ditulis (§3.4 poin 7)
+- [x] `Naive (Hectares)` **baku** (rata-rata per ha, one-hot) ada di setiap tabel, dan model terbaik dibandingkan dengannya
+- [x] Kolom CSV mengikuti `RESULT_COLS` dan label baku (§6 "Definisi baku")
+- [x] Tidak ada best param di ujung grid (kecuali batas alami: `min_samples_leaf=1`, `max_depth=None`, `n_estimators`)
+- [x] Semua CV memakai objek yang di-shuffle (tidak ada `cv=5` berbentuk angka)
+- [x] KNN memakai `algorithm='kd_tree'`
+- [x] Keputusan soal `Trash` sudah diambil dan ditulis (§3.4 poin 7)
 - [ ] Hasil skenario 1A dibandingkan dengan angka paper (dan selisihnya dijelaskan)
 - [ ] Limitasi ditulis: dataset India, cuaca = proxy agriblock, fitur input proporsional terhadap luas lahan
 - [ ] Revisi kecil PPT: tipe data (19 int, 18 float, 8 kategorikal), flowchart memuat 5 model (bukan 3), deskripsi MSE
