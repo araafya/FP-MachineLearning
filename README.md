@@ -17,7 +17,7 @@ Final Project mata kuliah **Pembelajaran Mesin (Machine Learning)** — Group 10
 - **Paper acuan:** Sitohang dkk., _Comparative Analysis of Machine Learning Regression Models for Paddy Yield Prediction_ (BIMA, doi [10.65780/bima.v1i3.17](https://doi.org/10.65780/bima.v1i3.17)). Hasilnya: LR terbaik dengan R² 0,9896.
 - **Temuan kami:** angka paper bisa direplikasi, tapi R² 0,99 itu **hampir seluruhnya berasal dari `Hectares`**. Baseline naif "rata-rata yield per nilai Hectares" sudah setara atau lebih baik dari semua model. Kami memperbaiki metodologinya (duplikat, bug SVR, single split), lalu mengganti target menjadi **produktivitas (yield per hektar)**.
 
-> ⚠️ Dataset berasal dari **India**, bukan Indonesia. Relevansinya adalah untuk konteks ketahanan pangan Indonesia.
+> Dataset berasal dari **India**, bukan Indonesia. Relevansinya adalah untuk konteks ketahanan pangan Indonesia.
 
 ## Latar Belakang
 
@@ -64,7 +64,7 @@ Load CSV → strip nama kolom
 | 2      | Proporsi split + Repeated K-Fold CV | `Modeling/02_split_and_cv.ipynb`       | ✅      |
 | 3      | Hyperparameter tuning (GridSearchCV) | `Modeling/03_tuning.ipynb`            | ✅      |
 | 4      | Seleksi fitur                    | `Modeling/04_feature_selection.ipynb`   | ✅      |
-| 5 ⭐    | Target yield per hektar          | `Modeling/05_yield_per_ha.ipynb`        | ✅      |
+| 5     | Target yield per hektar          | `Modeling/05_yield_per_ha.ipynb`        | ✅      |
 
 ### Skenario 1 — Replikasi paper (holdout 80:20, R²)
 
@@ -110,7 +110,7 @@ Load CSV → strip nama kolom
 - KNN turun karena bobot `Hectares` di perhitungan jarak mengecil, bukan karena informasinya hilang.
 - `Trash` dibuang dari set (c) karena kemungkinan diukur setelah panen, sehingga belum tersedia saat prediksi (lihat keputusan `Trash` di Metodologi).
 
-### Skenario 5 ⭐ — Target yield per hektar
+### Skenario 5  — Target yield per hektar
 
 **5A / 5A-bis: model default, RepeatedKFold 5×3**
 
