@@ -4,7 +4,7 @@ Final Project mata kuliah **Pembelajaran Mesin (Machine Learning)** — Group 10
 
 | Nama                                | NRP        | Skenario           |
 | ----------------------------------- | ---------- | ------------------ |
-| Maria Putu Evelyne Corena Puryatma  | 5054251011 | 5 & 6 (yield/ha)   |
+| Maria Putu Evelyne Corena Puryatma  | 5054251011 | 5 (yield/ha)       |
 | Rafa Rizki Aira Swala               | 5054251017 | 1A & 1B (replikasi) |
 | Dinnetza Araafya Yudetti            | 5054251018 | 4 (seleksi fitur)  |
 | A. Toriq Azhar                      | 5054251047 | 3 (tuning)         |
@@ -43,7 +43,7 @@ Padi adalah makanan pokok masyarakat Indonesia, sehingga ketersediaannya sangat 
 ```text
 Load CSV → strip nama kolom
   → drop_duplicates()                       (sebelum split; kecuali Sk 1A yang meniru paper)
-  → Target: kg (utama) / kg per ha (Sk 5–6)
+  → Target: kg (utama) / kg per ha (Sk 5)
   → Split / CV (random_state=42, CV selalu di-shuffle)
   → Pipeline: ColumnTransformer(StandardScaler numerik + OneHotEncoder kategorikal)
        → Model dibungkus TransformedTargetRegressor(StandardScaler)
@@ -54,6 +54,8 @@ Load CSV → strip nama kolom
 
 **Baseline baku `Naive (Hectares)`** = rata-rata target per nilai `Hectares` (`OneHotEncoder(['Hectares'])` + `LinearRegression`). Klaim "model X terbaik" hanya sah kalau mengalahkan baseline ini dengan selisih > 1 std CV.
 
+**Keputusan `Trash`:** hasil utama semua skenario memakai 44 fitur (termasuk `Trash`). `Trash` berpotensi bocor kalau diukur setelah panen, jadi ditulis sebagai limitasi. Uji pembanding tanpa `Trash` di Sk 2 dan Sk 5 menunjukkan skornya tidak berubah (selisih < 1 std).
+
 ## Skenario & Hasil
 
 | #      | Skenario                         | Notebook                                | Status |
@@ -62,8 +64,7 @@ Load CSV → strip nama kolom
 | 2      | Proporsi split + Repeated K-Fold CV | `Modeling/02_split_and_cv.ipynb`       | ✅      |
 | 3      | Hyperparameter tuning (GridSearchCV) | `Modeling/03_tuning.ipynb`            | ✅      |
 | 4      | Seleksi fitur                    | `Modeling/04_feature_selection.ipynb`   | ✅      |
-| 5 ⭐    | Target yield per hektar          | `Modeling/05_yield_per_ha.ipynb`        | 🟡 5A & 5A-bis selesai; 5B–5D ditunda |
-| 6 ⭐    | Generalisasi lokasi (Leave-One-Agriblock-Out) | `Modeling/05_yield_per_ha.ipynb` | ⏳ ditunda |
+| 5 ⭐    | Target yield per hektar          | `Modeling/05_yield_per_ha.ipynb`        | ✅      |
 
 ### Skenario 1 — Replikasi paper (holdout 80:20, R²)
 
@@ -72,7 +73,7 @@ Load CSV → strip nama kolom
 | Paper                                   | 0,9896 | 0,9885 | 0,9888 | 0,9890 | **−0,0121** | –                |
 | 1A: dengan duplikat, target mentah      | 0,9894 | 0,9908 | 0,9899 | 0,9903 | **−0,0097** | **0,9911**       |
 | 1A + target scaling                     | 0,9894 | 0,9908 | 0,9899 | 0,9903 | 0,9904      | **0,9911**       |
-| 1B: dedup + target scaling              | 0,9879 | 0,9889 | 0,9888 | 0,9890 | 0,9888      | **0,9895**       |
+| 1B: dedup + target scaling              | 0,9878 | 0,9889 | 0,9888 | 0,9890 | 0,9888      | **0,9895**       |
 
 - Angka paper berhasil direplikasi, termasuk SVR yang "gagal".
 - SVR gagal **hanya karena target tidak di-scale**. Setelah di-scale, R² 0,9904.
@@ -80,7 +81,7 @@ Load CSV → strip nama kolom
 
 ### Skenario 2 — Split & Repeated K-Fold CV
 
-- Proporsi split 80:20 vs 70:30 hanya mengubah R² ≤ 0,0002, tapi **peringkat model berubah**.
+- Proporsi split 80:20 vs 70:30 hanya mengubah R² ≤ 0,0003, tapi **peringkat model berubah**.
 - RepeatedKFold 5×3: KNN/DT/RF/SVR setara (R² 0,9899–0,9903, selisih < 1 std). **LR tidak pernah menang** di satu fold pun, jadi klaim paper "LR terbaik" tidak didukung.
 - `Naive (Hectares)` 0,9909 ± 0,0012 (MAE 623 kg) tetap setara atau lebih baik dari semua model default.
 
@@ -107,23 +108,44 @@ Load CSV → strip nama kolom
 
 - **5 fitur esensial sudah cukup** untuk LR, DT, RF, SVR (setara dengan 44 fitur).
 - KNN turun karena bobot `Hectares` di perhitungan jarak mengecil, bukan karena informasinya hilang.
-- `Trash` dibuang dari set (c) karena diukur setelah panen, sehingga tidak tersedia saat prediksi.
+- `Trash` dibuang dari set (c) karena kemungkinan diukur setelah panen, sehingga belum tersedia saat prediksi (lihat keputusan `Trash` di Metodologi).
 
-### Skenario 5 ⭐ — Target yield per hektar (RepeatedKFold 5×3)
+### Skenario 5 ⭐ — Target yield per hektar
 
-| Model              | R² (Hectares numerik) | R² (Hectares one-hot) | MAE (kg/ha) |
-| ------------------ | --------------------- | --------------------- | ----------- |
-| Naive (mean)       | −0,002                | –                     | 251         |
-| **Naive (Hectares)** | **0,493 ± 0,033**   | –                     | 162         |
-| LR                 | 0,360                 | **0,502**             | 184 → 162   |
-| KNN                | 0,407                 | 0,407                 | 174         |
-| DT                 | 0,380                 | 0,380                 | 178         |
-| RF                 | 0,405                 | 0,404                 | 175         |
-| SVR                | 0,459                 | 0,464                 | 161 → 159   |
+**5A / 5A-bis: model default, RepeatedKFold 5×3**
+
+| Model              | R² (Hectares numerik) | R² (+ Hectares one-hot) | MAE kg/ha (numerik → one-hot) |
+| ------------------ | --------------------- | ----------------------- | ----------------------------- |
+| Naive (mean)       | −0,002                | –                       | 250,6                         |
+| **Naive (Hectares)** | **0,493 ± 0,033**   | –                       | 162,1                         |
+| LR                 | 0,360                 | **0,502**               | 183,6 → 161,8                 |
+| KNN                | 0,406                 | 0,406                   | 173,2 → 173,2                 |
+| DT                 | 0,380                 | 0,382                   | 178,5 → 178,4                 |
+| RF                 | 0,405                 | 0,405                   | 175,4 → 175,4                 |
+| SVR                | 0,459                 | 0,464                   | 161,5 → 159,4                 |
 
 - Tidak ada model default yang mengalahkan `Naive (Hectares)`.
 - Setelah efek luas lahan (yang tidak linear) ditangkap dengan one-hot, LR naik setara baseline. Fitur lain (lokasi/cuaca, varietas, tanah, persemaian) **hampir tidak menambah informasi**.
 - Batas atas R² dengan fitur yang tersedia ≈ 0,59. R² ≈ 0,4–0,5 adalah **batasan data, bukan kegagalan model**.
+- **5B (holdout 80:20 vs 70:30):** `Naive (Hectares)` tetap peringkat 1 di kedua split (R² 0,461 / 0,458), dan urutan model sama di 80:20, 70:30, dan CV. LR tidak pernah menang di satu fold pun.
+
+**5C: tuning (GridSearchCV di train 80:20, grid diperluas 1× kalau best param di ujung)**
+
+| Model | Best params | R² RepeatedKFold 5×3 (train) | R² test 80:20 | MAE test (kg/ha) |
+| ----- | ----------- | ---------------------------- | ------------- | ---------------- |
+| DT    | `max_depth=3, min_samples_leaf=60` | **0,517 ± 0,034** | 0,473 | 169,4 |
+| RF    | `max_depth=3, min_samples_leaf=40, n_estimators=300` | **0,517 ± 0,034** | 0,475 | 169,1 |
+| **Naive (Hectares)** | – | 0,501 ± 0,030 | 0,461 | 171,4 |
+| KNN   | `n_neighbors=40, weights=uniform` | 0,490 ± 0,029 | 0,463 | 170,2 |
+| SVR   | `C=0.1, epsilon=0.5, gamma=0.1` | 0,489 ± 0,021 | 0,454 | 174,1 |
+| Ridge | `alpha=0.01` (LR default sama) | 0,357 ± 0,022 | 0,371 | 187,9 |
+
+- DT/RF/KNN/SVR tuned **setara** `Naive (Hectares)` (selisih < 1 std). DT/RF ≥ Naive di 14/15 fold, tapi MAE-nya hanya ±3 kg/ha lebih kecil. LR/Ridge lebih buruk.
+
+**5D: permutation importance per kelompok fitur (DT tuned, test 80:20)**
+
+- Luas lahan (`Hectares` + 10 fitur proporsional) ΔR² 0,93 (MAE +125 kg/ha). `Trash` 0,05. Lokasi/cuaca, varietas, tanah, dan persemaian ≈ 0 di semua model.
+- `Trash`/ha = kode varietas. Tanpa `Trash`, DT/RF tetap 0,516 (setara), jadi `Trash` tidak membawa informasi baru.
 
 ## Kesimpulan Sementara
 
@@ -132,6 +154,7 @@ Load CSV → strip nama kolom
 3. Dengan evaluasi yang robust, KNN/DT/RF/SVR **setara**, dan klaim "LR terbaik" tidak didukung.
 4. 5 fitur esensial sudah cukup; 39 fitur lainnya redundan.
 5. Untuk produktivitas (kg/ha), faktor dominan tetap kategori luas lahan. Dataset ini tidak memuat informasi yang cukup untuk menjelaskan sisa variasinya.
+6. Tuning (Sk 3 & Sk 5C) hanya mengangkat model sampai **setara** `Naive (Hectares)` (selisih < 1 std).
 
 ## Struktur Repo
 
@@ -144,7 +167,7 @@ FP-MachineLearning/
 │   ├── 02_split_and_cv.ipynb          ← Sk 2
 │   ├── 03_tuning.ipynb                ← Sk 3
 │   ├── 04_feature_selection.ipynb     ← Sk 4
-│   └── 05_yield_per_ha.ipynb          ← Sk 5–6
+│   └── 05_yield_per_ha.ipynb          ← Sk 5
 ├── Results/
 │   ├── results_sk{n}.csv              ← 1 file per skenario, skema kolom sama
 │   ├── sk3_best_params.json
@@ -152,8 +175,6 @@ FP-MachineLearning/
 ├── Roadmap/roadmap.md                 ← guidebook & konvensi tim (baca dulu!)
 └── Paper/                             ← paper acuan & pendukung
 ```
-
-> `Dataset/Students-Dropout-and-Academic-Success/` adalah sisa dan **bukan** dataset FP ini.
 
 Menggabungkan semua hasil:
 
