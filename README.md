@@ -1,5 +1,3 @@
-hAlo ini fp ML kita :3
-
 # Proposal Final Project
 
 ## 1. Judul, Anggota, dan Dataset
