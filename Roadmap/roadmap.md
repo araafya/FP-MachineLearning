@@ -428,7 +428,7 @@ R² (dan MAE untuk baris tertentu). `Naive (Hectares)` = baku (rata-rata per ha)
 - [x] Semua CV memakai objek yang di-shuffle (tidak ada `cv=5` berbentuk angka)
 - [x] KNN memakai `algorithm='kd_tree'`
 - [x] Keputusan soal `Trash` sudah diambil dan ditulis (§3.4 poin 7)
-- [ ] Hasil skenario 1A dibandingkan dengan angka paper (dan selisihnya dijelaskan)
+- [x] Hasil skenario 1A dibandingkan dengan angka paper (dan selisihnya dijelaskan)
 - [ ] Limitasi ditulis: dataset India, cuaca = proxy agriblock, fitur input proporsional terhadap luas lahan
 - [ ] Revisi kecil PPT: tipe data (19 int, 18 float, 8 kategorikal), flowchart memuat 5 model (bukan 3), deskripsi MSE
 
