@@ -58,13 +58,13 @@ Load CSV → strip nama kolom
 
 ## Skenario & Hasil
 
-| #      | Skenario                         | Notebook                                | Status |
-| ------ | -------------------------------- | --------------------------------------- | ------ |
-| 1A/1B  | Replikasi paper vs baseline bersih | `Modeling/01_baseline_paper.ipynb`     | ✅      |
-| 2      | Proporsi split + Repeated K-Fold CV | `Modeling/02_split_and_cv.ipynb`       | ✅      |
-| 3      | Hyperparameter tuning (GridSearchCV) | `Modeling/03_tuning.ipynb`            | ✅      |
-| 4      | Seleksi fitur                    | `Modeling/04_feature_selection.ipynb`   | ✅      |
-| 5     | Target yield per hektar          | `Modeling/05_yield_per_ha.ipynb`        | ✅      |
+| #      | Skenario                         | Notebook                                |  
+| ------ | -------------------------------- | --------------------------------------- | 
+| 1A/1B  | Replikasi paper vs baseline bersih | `Modeling/01_baseline_paper.ipynb`     |
+| 2      | Proporsi split + Repeated K-Fold CV | `Modeling/02_split_and_cv.ipynb`       |
+| 3      | Hyperparameter tuning (GridSearchCV) | `Modeling/03_tuning.ipynb`            | 
+| 4      | Seleksi fitur                    | `Modeling/04_feature_selection.ipynb`   | 
+| 5     | Target yield per hektar          | `Modeling/05_yield_per_ha.ipynb`        | 
 
 ### Skenario 1 — Replikasi paper (holdout 80:20, R²)
 
